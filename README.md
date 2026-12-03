@@ -141,21 +141,23 @@ In Fusion Geometry, schema 3 keeps the same named inputs but measures shoulder a
 
 ## Evaluation and the 95% goal
 
-The standard metrics-only training path requires at least 15 identified babies, with at least two babies of each posture represented in each split. These are minimal software guardrails, **not a sufficient sample-size justification**. Approximately 60/20/20% of babies go to training/validation/test. No baby appears in multiple splits. Training fits usable poses; evaluation includes labeled pose failures as unknown errors. Validation selects an abstention threshold with a requested minimum coverage of 50%, prioritizing fewer side/prone images predicted as back, then fewer other accepted errors, then coverage. When the coverage constraint cannot be met, the report says so and chooses the greatest available coverage; it never treats all-abstaining output as a successful classifier. Random-forest scores are not calibrated probabilities. Exploratory mode uses source-image groups and cannot establish unseen-baby accuracy, even if its point estimates were high.
+**95% posture-classification accuracy was the project goal.** The team worked toward it by improving landmark recovery and combining visual appearance with measured body geometry. The latest Fusion Geometry 2 run fell short of that goal. Progress toward 95% is measured across the full labeled test set, including images the model leaves unassigned.
 
-A baseline run writes the following files.
+### How Fusion Geometry 2 assigns a posture
 
-- `posture.joblib`: pipeline, feature schema, score threshold, training-input fingerprint.
-- `split_manifest.csv`: every selected image's train/validation/test membership.
-- `validation.json` and `test.json`: counts, confusion matrix, class recall, overall accuracy **counting abstentions as errors**, accepted-only accuracy, coverage, and unsafe-predicted-back count.
-- `test_predictions.csv`: inspect individual errors, including pose failures.
-- `training_feature_percentiles.json`: descriptive training distributions.
+1. **Find body evidence.** MediaPipe locates shoulder, hip, and facial landmarks. When torso landmarks are unreliable, the packaged fallback uses YOLOv8 to locate the body, retries MediaPipe on the crop, and can use YOLO keypoints for recovery. If the body-evidence check fails, the frame is marked `unknown`.
+2. **Combine appearance and geometry.** MobileNetV3 Small encodes the photo into 576 visual features. A second branch encodes the 12 posture measurements, their missing-value indicators, and pose quality into 64 learned features. The fusion network combines the two branches and produces one score each for **back**, **side**, and **prone**.
+3. **Apply the 50% confidence rule.** As specified in the team's model discussion, the highest-scoring posture is assigned only when its score is **at least 0.50 (50%)** and the frame has passed the body-evidence check. For example, scores of 52% back, 30% side, and 18% prone yield **back**. Scores of 46%, 34%, and 20% yield **unknown**. The packaged model stores this cutoff as `score_threshold`. [Saved model configuration](latest-model/fusion-geometry-2/fusion.json) · [Inference code](src/nestwatch/fusion.py)
 
-The report's 95% target flag requires overall accuracy and each class recall to reach 0.95 as **point estimates**. Baby-cluster bootstrap intervals accompany accuracy; descriptive frame-binomial intervals accompany class recall and must not be treated as independent-frame evidence. More independent babies are needed for credible bounds. For example, even 59 independent successes out of 59 only gives a one-sided 95% exact binomial lower bound just above 95%; repeated frames from one child do not supply 59 independent cases. Plan sample size and confidence bounds before final testing.
+### How posture was evaluated
 
-Freeze a test cohort and preprocessing before tuning; after inspecting the final test results, do not tune and present the same test as independent validation. Also hold out cameras/rooms/recordings, check duplicate content, and stratify by lighting/IR, age, clothing, skin tone, blanket/crib occlusion, camera angles, and motion. Still-image performance does not establish continuous-monitoring performance. Use separately annotated continuous recordings to measure missed posture events, time to alarm, false alarms per hour, coverage, dropped frames, and Wi-Fi disconnect recovery. No video-event accuracy numbers are produced or claimed by this implementation.
+Each prediction was compared with the reference posture label on a held-out image. The report's confusion matrix records correct predictions, mix-ups between back, side, and prone, and `unknown` outputs for each reference posture. The latest report covers **875 images from 335 source groups**. Source groups account for related images and do not establish performance on previously unseen infants. [Test report and confusion matrix](latest-model/fusion-geometry-2/test.json)
 
-Load `joblib` models only from trusted sources. The format can execute Python code.
+- **Full-test accuracy for the project goal** was **49.1%** (430 correct out of 875). An `unknown` counts as an error for this measure.
+- **Coverage** was **64.6%** (565 of 875 images received a posture). The other 310 were marked `unknown`.
+- **On assigned postures**, accuracy was **76.1%** (430 correct out of 565) and **macro F1 was 0.756**, giving equal weight to back, side, and prone. [Evaluation and metric calculations](latest-model/fusion-geometry-2/README.md)
+
+The 50% cutoff applies to a single image. The 95% goal applies to aggregate test performance. The still-image evaluation measures posture classification. Continuous posture monitoring would require a separate evaluation on annotated recordings. See [baseline evaluation details](past-models/project-history.md#evaluation-and-the-95-goal) for the earlier metrics-only experiments.
 
 ## Video and alarm behavior
 
