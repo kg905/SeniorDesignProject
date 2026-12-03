@@ -1,6 +1,6 @@
 # NestWatch
 
-NestWatch is a senior design research prototype. The Raspberry Pi 5 camera estimates posture, and a Raspberry Pi 4 receives alarm events over the team's private network. The system cannot measure breathing, oxygenation, or airway clearance. Do not rely on it for infant supervision.
+NestWatch is a senior design research prototype. The Raspberry Pi 5 camera estimates posture, and a Raspberry Pi 4 receives alarm events over the team's private network. This version focuses on posture and position. Other monitoring capabilities are outside the scope of this version. Do not rely on it for infant supervision.
 
 ## Latest Fusion Geometry model and dataset
 
@@ -13,30 +13,36 @@ NestWatch is a senior design research prototype. The Raspberry Pi 5 camera estim
 
 ## Model results over time
 
-The latest team upload, **Fusion Geometry 2**, achieved **76.1% accuracy** and **0.756 macro F1** on the 565 test images it assigned to back, side, or prone.
+The latest team upload, **Fusion Geometry 2**, achieved **76.1% accuracy** and **0.756 macro F1** on the 565 test images it assigned to back, side, or prone, for **64.6% coverage** across 875 test images.
 
-| Model | Full test cohort | Accuracy on assigned postures | Macro F1 on assigned postures |
-| --- | --- | ---: | ---: |
-| [12-metric baseline](past-models/baselines/posture_baseline_v2/test.json) | Roboflow · 885 | 58.0% | 0.546 |
-| [Image + metrics baseline](past-models/baselines/image_research_final/test.json) | Roboflow · 885 | 65.1% | 0.643 |
-| [MediaPipe baseline](past-models/hybrid-alternative-v1/baseline-model/test.json) | Roboflow · 882 | 59.7% | 0.552 |
-| [MediaPipe + YOLO hybrid](past-models/hybrid-alternative-v1/hybrid-model/test.json) | Roboflow · 882 | 58.5% | 0.562 |
-| [Team Colab hybrid](past-models/team-runs/colab-31p5-4094df16/test.json) | Team · 267 | 61.3% | 0.557 |
-| [Directed metrics](past-models/fusion-geometry-v2/directed_metrics_model/test.json) | Roboflow · 882 | 66.6% | 0.643 |
-| [Image + geometry fusion](past-models/fusion-geometry-v2/model/test.json) | Roboflow · 882 | 72.4% | 0.707 |
-| [Image + directed geometry fusion](past-models/fusion-geometry-v2/directed_fusion_model/test.json) | Roboflow · 882 | 73.2% | 0.724 |
-| [Previous team fusion](past-models/team-runs/fusion-49p2-98dbc3ec/test.json) | Team · 512 | 72.4% | 0.716 |
-| **[Latest team Fusion Geometry 2](latest-model/fusion-geometry-2/test.json)** | **Team · 875** | **76.1%** | **0.756** |
+| Model | Full test cohort | Coverage | Accuracy on assigned postures | Macro F1 on assigned postures |
+| --- | --- | ---: | ---: | ---: |
+| [12-metric baseline](past-models/baselines/posture_baseline_v2/test.json) | Roboflow · 885 | 32.3% | 58.0% | 0.546 |
+| [Image + metrics baseline](past-models/baselines/image_research_final/test.json) | Roboflow · 885 | 52.1% | 65.1% | 0.643 |
+| [MediaPipe baseline](past-models/hybrid-alternative-v1/baseline-model/test.json) | Roboflow · 882 | 39.3% | 59.7% | 0.552 |
+| [MediaPipe + YOLO hybrid](past-models/hybrid-alternative-v1/hybrid-model/test.json) | Roboflow · 882 | 49.8% | 58.5% | 0.562 |
+| [Team Colab hybrid](past-models/team-runs/colab-31p5-4094df16/test.json) | Team · 267 | 51.3% | 61.3% | 0.557 |
+| [Directed metrics](past-models/fusion-geometry-v2/directed_metrics_model/test.json) | Roboflow · 882 | 51.9% | 66.6% | 0.643 |
+| [Image + geometry fusion](past-models/fusion-geometry-v2/model/test.json) | Roboflow · 882 | 66.9% | 72.4% | 0.707 |
+| [Image + directed geometry fusion](past-models/fusion-geometry-v2/directed_fusion_model/test.json) | Roboflow · 882 | 68.5% | 73.2% | 0.724 |
+| [Previous team fusion](past-models/team-runs/fusion-49p2-98dbc3ec/test.json) | Team · 512 | 68.0% | 72.4% | 0.716 |
+| **[Latest team Fusion Geometry 2](latest-model/fusion-geometry-2/test.json)** | **Team · 875** | **64.6%** | **76.1%** | **0.756** |
 
-Both scores use only images for which the model assigned a posture. Macro F1 gives back, side, and prone equal weight and is recalculated from each report after excluding predictions of `unknown`. The cohort column identifies the full test set. Models may assign postures to different subsets even within the same test set. The linked reports retain the assignment counts and full-test results for evaluating abstentions.
+Coverage is the percentage of the full test cohort assigned back, side, or prone. Accuracy and macro F1 use only those assigned images. Macro F1 gives back, side, and prone equal weight and is recalculated from each report after excluding predictions of `unknown`. The cohort column identifies the full test set. Models may assign postures to different subsets even within the same test set. The linked reports retain the assignment counts and full-test results for evaluating abstentions.
 
 ## Datasets and original sources
 
 | Dataset | Images and use | Original source | Export or archive |
 | --- | --- | --- | --- |
-| BabyTraining - Final2 | 4,802 JPEGs sorted into back, side, prone, and unknown. Latest team dataset for the Fusion Geometry Colab. | Team-provided [Google Drive archive](https://drive.google.com/file/d/1qISy8P0asBk7PupcepPy0leehDJy_mQE/view?usp=sharing) | [Folder counts, checksum, and Colab usage](data/team_datasets/README.md) |
+| BabyTraining - Final2 | 4,802 JPEGs manually reviewed and sorted into back, side, prone, and unknown. Latest team dataset for the Fusion Geometry Colab. | Team-provided [Google Drive archive](https://drive.google.com/file/d/1qISy8P0asBk7PupcepPy0leehDJy_mQE/view?usp=sharing) | [Folder counts, checksum, and Colab usage](data/team_datasets/README.md) |
 | baby-detection v16 | 4,814 publisher-labeled images with posture boxes. Source for the original Roboflow posture evaluations. | [Roboflow Universe](https://universe.roboflow.com/dorsaf-0k2mw/baby-detection-zp6c1) · [CC BY 4.0 export attribution](data/datasets/posture/README.dataset.txt) | [Original COCO ZIP](https://media.githubusercontent.com/media/kg905/SeniorDesignProject/main/data/uploads/baby-detection.v16i.coco.zip) |
 | baby v5 dataset70_20_10 | 1,000 baby/face-box images used for dataset intake and review. These images lack publisher posture labels. | [Roboflow Universe](https://universe.roboflow.com/dat-1yih3/baby-z5nw7) · [Public Domain export attribution](data/datasets/baby_face/README.dataset.txt) | [Original COCO ZIP](https://media.githubusercontent.com/media/kg905/SeniorDesignProject/main/data/uploads/baby.v5-dataset70_20_10.coco.zip) |
+
+### How the team prepared BabyTraining - Final2.zip
+
+The team manually reviewed and filtered the images by visible body position. Clear views were placed into `back/` (lying on the back), `side/` (lying on either side), or `prone/` (lying on the belly). Images whose position could not be determined confidently, for example because the body was obscured or the angle was ambiguous, went into `unknown/`. The four folders were packaged together under `BabyTraining - V1/` in the final ZIP.
+
+Colab reads the folder names as the team’s labels and writes an image manifest. During import it checks that images decode, groups duplicate or related images to support grouped splits, and excludes conflicting labels from training. The ZIP contains **1,652 back**, **1,468 side**, **1,617 prone**, and **65 unknown** images. These are archive counts. Colab reports separate counts for unique training-eligible images after its checks. The 65 unknown images stay in the archive for review and are excluded from posture training. [Dataset layout and Colab usage](data/team_datasets/README.md)
 
 ## Past Models
 
@@ -89,7 +95,7 @@ from nestwatch.data import review_widget
 review_widget('data/manifest.csv', batch_size=12)
 ```
 
-For each image label posture as `back`, `side`, `prone`, or `unknown`; separately label face appearance as `visible`, `turned_away`, `occluded`, or `unknown`. These face labels are for review and future extension, not a trained airway/face-down classifier. Use `unknown` for ambiguous images, multiple people, insufficient view, or uncertain posture. Do not infer belly/back solely from a missing face. Visibility of the mouth/nose is not proof of an unobstructed airway.
+Review the visible body position and label each image as `back`, `side`, `prone`, or `unknown`. Use `unknown` for ambiguous postures, multiple people, or insufficient view. Base the label on the visible body position.
 
 Provide a **real baby ID** shared across every recording of that same child, and a session ID for a recording/capture session. These identifiers come from authorized source metadata or known recordings, not face recognition, posture classes, filenames, or dataset names. Public datasets without identity metadata cannot establish baby-independent performance. Adjacent frames and augmentations must keep the same baby ID. Exact hashes catch only exact copies: inspect near-duplicates and overlapping sources too.
 
@@ -123,7 +129,7 @@ The baseline measurement contract below is feature schema 2. All geometry uses *
 | Four `*_visibility` metrics | MediaPipe estimates for landmarks 11, 12, 23, 24; not calibrated infant probabilities |
 | `face_detected` | One face landmark result in the frame; false means not detected, not necessarily face down |
 | `face_landmark_count` | Usually 478 when detected; count is largely fixed by the model and is not a face-visibility percentage |
-| `head_lift_ratio` | `(mid_shoulder_z - nose_z) / world_torso_length`, only with a detected face and visible pose nose; otherwise missing. **An estimated camera-depth proxy, not measured head height, lift, or airway clearance.** |
+| `head_lift_ratio` | `(mid_shoulder_z - nose_z) / world_torso_length`, only with a detected face and visible pose nose; otherwise missing. An estimated relative head position in camera depth. |
 
 The model uses these 12 features in a class-balanced random forest. It learns multivariate posture boundaries from the reviewed training set. There are **no universal safe/unsafe ranges** supplied. Training writes per-class 5th/50th/95th feature percentiles for exploration; those are descriptive, not medical thresholds.
 
@@ -145,7 +151,7 @@ A baseline run writes the following files.
 - `test_predictions.csv`: inspect individual errors, including pose failures.
 - `training_feature_percentiles.json`: descriptive training distributions.
 
-The report's 95% target flag requires overall accuracy and each class recall to reach 0.95 as **point estimates**. It is not certification or a SIDS/airway claim. Baby-cluster bootstrap intervals accompany accuracy; descriptive frame-binomial intervals accompany class recall and must not be treated as independent-frame evidence. More independent babies are needed for credible bounds. For example, even 59 independent successes out of 59 only gives a one-sided 95% exact binomial lower bound just above 95%; repeated frames from one child do not supply 59 independent cases. Plan sample size and confidence bounds before final testing.
+The report's 95% target flag requires overall accuracy and each class recall to reach 0.95 as **point estimates**. Baby-cluster bootstrap intervals accompany accuracy; descriptive frame-binomial intervals accompany class recall and must not be treated as independent-frame evidence. More independent babies are needed for credible bounds. For example, even 59 independent successes out of 59 only gives a one-sided 95% exact binomial lower bound just above 95%; repeated frames from one child do not supply 59 independent cases. Plan sample size and confidence bounds before final testing.
 
 Freeze a test cohort and preprocessing before tuning; after inspecting the final test results, do not tune and present the same test as independent validation. Also hold out cameras/rooms/recordings, check duplicate content, and stratify by lighting/IR, age, clothing, skin tone, blanket/crib occlusion, camera angles, and motion. Still-image performance does not establish continuous-monitoring performance. Use separately annotated continuous recordings to measure missed posture events, time to alarm, false alarms per hour, coverage, dropped frames, and Wi-Fi disconnect recovery. No video-event accuracy numbers are produced or claimed by this implementation.
 
@@ -169,7 +175,6 @@ Live policy defaults:
 - Continuous prone evidence for 1 second or side evidence for 2 seconds latches a `check_baby` alarm. Switching between side and prone does not erase accumulated concerning evidence.
 - Continuous unknown evidence for 2 seconds triggers `monitor_fault`. An observation gap over 1.5 seconds immediately invalidates continuity and reports a fault. Missing data never establishes a back posture.
 - A latched baby alert remains until stable back observations for 3 seconds **and** an explicit operator acknowledgement. Create the `--ack-file` on the Pi 5; an early acknowledgement is consumed without clearing the alert.
-- The Pi 4 independently detects missing heartbeats after 5 seconds, including Pi 5 power loss or a hung inference process. Its startup state is a monitor fault until the sender connects. For the first observation seconds, `observing` is not an assertion of safety.
 
 All delays require engineering and application-specific evaluation. The policy uses a monotonic clock and seconds, not frame counts. No automatic play/sleep inference or automatic face-visible alarm suppression is implemented.
 
@@ -181,7 +186,7 @@ nestwatch monitor --picamera --classifier artifacts/run1/posture.joblib \
 touch /tmp/nestwatch-ack
 ```
 
-For a USB camera omit `--picamera` and use `--source 0`. The live stream uses the latest captured frame, checks capture age, and rejects inference results older than 1.5 seconds. Heartbeat delivery runs on a separate thread with a processing-freshness watchdog. `--fps 5` is a request, not a guaranteed Pi frame rate. Measure actual latency/thermal behavior on your device. A solid-color image, camera obstruction, or changed viewpoint is not always detectable; this is another validation requirement.
+For a USB camera omit `--picamera` and use `--source 0`. The live stream uses the latest captured frame, checks capture age, and rejects inference results older than 1.5 seconds. `--fps 5` is a request, not a guaranteed Pi frame rate. Measure actual latency/thermal behavior on your device. A solid-color image, camera obstruction, or changed viewpoint is not always detectable; this is another validation requirement.
 
 See [deploy/raspberry-pi.md](deploy/raspberry-pi.md) for the private network, camera, GPIO, keys, services, and hardware checks.
 

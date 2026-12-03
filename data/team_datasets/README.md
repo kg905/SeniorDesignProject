@@ -10,6 +10,8 @@
 | Unknown | 65 |
 | Total | 4,802 |
 
+The team reviewed and filtered the images manually, then sorted clear body positions into `back`, `side`, and `prone`. Images with an unclear position went into `unknown`. Colab uses these folder names as posture labels, checks that images decode, and reports duplicate groups and conflicting labels. The table shows the original archive counts. The import summary reports the unique images eligible for training after exclusions, including the exclusion of `unknown` from posture training.
+
 The ZIP’s SHA-256 is `ad1e56dd67a9e19987c8b4520c689c6f30a0c85a1708ab4ed625a80eee92e3e6`. Colab prints the counts it imports.
 
 1. Open [Fusion Geometry in Google Colab](https://colab.research.google.com/github/kg905/SeniorDesignProject/blob/main/notebooks/fusion_geometry_colab.ipynb).
