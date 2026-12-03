@@ -1,26 +1,19 @@
-# Expanded team training dataset
+# Latest Fusion Geometry training dataset
 
-The current fusion notebook expects the user-supplied **BabyTraining-V4.zip** with this structure:
+**BabyTraining - Final2.zip** is the latest team-supplied dataset for NestWatch Fusion Geometry. [Download BabyTraining - Final2.zip from Google Drive](https://drive.google.com/file/d/1qISy8P0asBk7PupcepPy0leehDJy_mQE/view?usp=sharing). The linked archive passed the ZIP integrity check and contains 4,802 JPEGs under `BabyTraining - V1/`.
 
-```text
-BabyTraining-V4.zip
-└── Baby Training - V1/
-    ├── back/
-    ├── prone/
-    ├── side/
-    └── unknown/
-```
+| Folder | Images |
+| --- | ---: |
+| Back | 1,652 |
+| Prone | 1,617 |
+| Side | 1,468 |
+| Unknown | 65 |
+| Total | 4,802 |
 
-The notebook already discovers this enclosing folder automatically. Back, side and prone supply posture training labels; the unknown folder remains excluded from posture training.
+The ZIP’s SHA-256 is `ad1e56dd67a9e19987c8b4520c689c6f30a0c85a1708ab4ed625a80eee92e3e6`. Colab prints the counts it imports.
 
-**Dataset ZIP status:** not stored in this repository yet. The chat attachment exceeds the execution environment's 32 MiB transfer limit; the user is placing it in Drive. This README is a record of the expected layout, not a copy of the dataset or a claim that its images have been inspected.
+1. Open [Fusion Geometry in Google Colab](https://colab.research.google.com/github/kg905/SeniorDesignProject/blob/main/notebooks/fusion_geometry_colab.ipynb).
+2. In section 3, select `BabyTraining - Final2.zip` from your computer or set `ZIP_IN_DRIVE = '/content/drive/MyDrive/BabyTraining - Final2.zip'` and adjust the folder if needed.
+3. In section 4, check the detected folders and counts. The importer expects `back`, `side`, and `prone` posture folders and accepts an optional `unknown` folder. It can find the posture folders inside a single enclosing directory.
 
-In [the fusion Colab](https://colab.research.google.com/github/kg905/SeniorDesignProject/blob/main/notebooks/fusion_geometry_colab.ipynb), either select the ZIP from your computer in section 3, or set:
-
-```python
-ZIP_IN_DRIVE = '/content/drive/MyDrive/BabyTraining-V4.zip'
-```
-
-Adjust the path if it is inside another Drive folder. The notebook mounts Drive and copies the ZIP into a fresh local run before extraction; training does not write active files onto the Drive mount. Section 4 prints the actual folder counts. Section 6 trains; section 6A evaluates F1/precision/recall; section 8 exports the matching Pi runtime and trained model.
-
-The Pis do not need the raw training dataset. Use the deployment ZIP on the devices, as explained in the [Pi quickstart](../../docs/PI_FUSION_QUICKSTART.md).
+The Raspberry Pis use the exported model and runtime. See the [latest model and evaluation](../../latest-model/fusion-geometry-2/README.md) and the [device quickstart](../../docs/PI_FUSION_QUICKSTART.md).

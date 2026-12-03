@@ -10,7 +10,7 @@ Based on the supplied [SIDS_Pi5_Team_Handoff.pdf](reference/SIDS_Pi5_Team_Handof
 
 ## Architecture and artifacts
 
-**Keep MediaPipe and the original 12-feature schema.** One selected tree classifier maps metrics to back/side/prone: the original Random Forest or the validation-selected Random Forest/Extra Trees/gradient boosting recipe from [the improvement workflow](IMPROVE_MODEL.md). A state machine maps posture to risk and alarm. No MobileNet/image embeddings are used by this path. MediaPipe pose/face models extract features; they are not competing posture classifiers.
+**Keep MediaPipe and the original 12-feature schema.** One selected tree classifier maps metrics to back/side/prone: the original Random Forest or the validation-selected Random Forest/Extra Trees/gradient boosting recipe from [the improvement workflow](../past-models/workflows/IMPROVE_MODEL.md). A state machine maps posture to risk and alarm. No MobileNet/image embeddings are used by this path. MediaPipe pose/face models extract features; they are not competing posture classifiers.
 
 The PDF's V10 notebook and old receiver source were not supplied. We preserve actual repository feature/classifier/policy implementations, not unseen V10 logic. Do not fabricate `feature_ranges.joblib` or `risk_cutoffs.joblib`; current descriptive percentiles are JSON, and prototype alarm timing/category mapping is explicit code. These are not clinical safe ranges.
 
@@ -21,14 +21,14 @@ SIDS_Pi5_Deployment/
   monitor_pi5.py / test_model.py / alarm_receiver.py
   requirements-pi5.txt
   README.md / PROTOCOL.md / SHA256SUMS.json
-  cribwatch-camera.service / cribwatch-alarm.service
+  nestwatch-camera.service / nestwatch-alarm.service
   models/
     posture_model.joblib
     test.json
     training_feature_percentiles.json
     pose_landmarker_lite.task   # or the selected Full/Heavy asset, exactly one
     face_landmarker.task
-  src/cribwatch/...
+  src/nestwatch/...
 ```
 
 Raw/private images, notebook runs and a second posture classifier are not bundled. Share permitted reference images and outputs separately, including unknown/error cases. Load only trusted team joblib files; pickle-based files can execute code.
@@ -70,7 +70,7 @@ print('Bundle hashes match')
 PY
 ```
 
-Lite/face URLs and SHA256 are pre-pinned in `src/cribwatch/assets.py`. Full/Heavy variants are downloaded from versioned official HTTPS URLs with hashes recorded at download time. The selected asset hashes are bound into the trained classifier; the ZIP includes that exact pose asset plus face asset, and live/offline inference checks both. Do not rename a Full asset as Lite or substitute a different extractor after training. Full/Heavy speed on the actual Pi remains to be measured against the existing stale-frame limits.
+Lite/face URLs and SHA256 are pre-pinned in `src/nestwatch/assets.py`. Full/Heavy variants are downloaded from versioned official HTTPS URLs with hashes recorded at download time. The selected asset hashes are bound into the trained classifier; the ZIP includes that exact pose asset plus face asset, and live/offline inference checks both. Do not rename a Full asset as Lite or substitute a different extractor after training. Full/Heavy speed on the actual Pi remains to be measured against the existing stale-frame limits.
 
 ## Offline check before camera startup
 
@@ -113,7 +113,7 @@ Use **TCP 5000** and the provided replacement receiver. The PDF's receiver code 
 
 ```bash
 python monitor_pi5.py --model models --models models --picamera --display --showcase \
-  --alarm-host 192.168.50.1 --alarm-risk moderate --ack-file /tmp/cribwatch-ack
+  --alarm-host 192.168.50.1 --alarm-risk moderate --ack-file /tmp/nestwatch-ack
 ```
 
 `moderate` triggers on side or prone; `high` triggers on prone only. Prototype dwell is side 2 seconds/prone 1 second, not medical thresholds. Unknown/stalled monitoring and link loss are separate faults. Alerts latch until explicit acknowledgement after back for 3 seconds. The Pi 4 button mutes 10 seconds without clearing status.
@@ -130,7 +130,7 @@ python3 alarm_receiver.py --gpio 17 --mute-button 27
 
 The shared key must already be securely loaded. Follow proper transistor-driven active-buzzer wiring; do not drive an arbitrary buzzer load directly from GPIO.
 
-For headless automatic startup, adapt service templates to the actual username, paths, Pi 4 IP and protected `/etc/cribwatch.env`. Install only the corresponding service per Pi. Stop the camera service before foreground HDMI operation. Use systemctl start/stop/enable and journalctl checks. Services do not train/download models; only one process can own a camera or listening port.
+For headless automatic startup, adapt service templates to the actual username, paths, Pi 4 IP and protected `/etc/nestwatch.env`. Install only the corresponding service per Pi. Stop the camera service before foreground HDMI operation. Use systemctl start/stop/enable and journalctl checks. Services do not train/download models; only one process can own a camera or listening port.
 
 ## Hardware tests still required
 

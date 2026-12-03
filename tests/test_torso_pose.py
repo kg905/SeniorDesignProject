@@ -5,8 +5,8 @@ from pathlib import Path
 from PIL import Image
 import pytest
 
-from cribwatch.data import write_csv
-from cribwatch.torso_pose import ORDER, prepare
+from nestwatch.data import write_csv
+from nestwatch.torso_pose import ORDER, prepare
 
 
 def annotations(tmp_path):

@@ -7,13 +7,13 @@ import numpy as np
 from PIL import Image
 import pytest
 
-from cribwatch.data import read_csv, write_csv
-from cribwatch.display import draw_overlay, make_output
-from cribwatch.features import extract_metrics
-from cribwatch.labeling import export_reviewed, prepare_review, rebase_reviewed, resolve_reviewed_conflicts
-from cribwatch.policy import AlarmPolicy, PolicyConfig
-from cribwatch.tcp_alarm import TCPAlarmClient, canonical, make_tcp_server
-from cribwatch.transport import ReceiverState
+from nestwatch.data import read_csv, write_csv
+from nestwatch.display import draw_overlay, make_output
+from nestwatch.features import extract_metrics
+from nestwatch.labeling import export_reviewed, prepare_review, rebase_reviewed, resolve_reviewed_conflicts
+from nestwatch.policy import AlarmPolicy, PolicyConfig
+from nestwatch.tcp_alarm import TCPAlarmClient, canonical, make_tcp_server
+from nestwatch.transport import ReceiverState
 
 
 def test_pose_box_uses_visible_points_and_bad_pose_has_no_box():
@@ -133,7 +133,7 @@ def test_conflicts_require_complete_consistent_group_review(tmp_path):
 
 def test_repeated_frame_never_accumulates_new_alarm_evidence_and_then_faults(tmp_path, monkeypatch):
     import time
-    from cribwatch import showcase
+    from nestwatch import showcase
     class Camera:
         def __init__(self, *args, **kwargs):
             self.frame = (1, time.monotonic(), np.zeros((50, 50, 3), np.uint8))
@@ -174,8 +174,8 @@ def test_handoff_contains_one_classifier_assets_and_launchable_runtime(tmp_path)
     import sys
     import zipfile
     from pathlib import Path
-    from cribwatch.features import FEATURES, LABELS
-    from cribwatch.learning import train
+    from nestwatch.features import FEATURES, LABELS
+    from nestwatch.learning import train
     root = Path(__file__).resolve().parents[1]
     spec = importlib.util.spec_from_file_location("build_handoff", root / "deploy/single-model/build_handoff.py")
     module = importlib.util.module_from_spec(spec)

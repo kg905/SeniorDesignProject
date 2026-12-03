@@ -5,7 +5,7 @@ import threading
 
 import pytest
 
-from cribwatch.transport import AlarmClient, ReceiverState, make_server
+from nestwatch.transport import AlarmClient, ReceiverState, make_server
 
 KEY = b"test-only-key-do-not-use-in-deployment-1234567890"
 

@@ -1,6 +1,6 @@
 # Measured geometry, YOLOv8 + MediaPipe, and one posture network
 
-This is a separate model-development workflow. The [uploaded 31.5% team package](TEAM_TEST_RUNS.md) and older models remain available. The target is **0.95 accuracy (95%)**, counting unknown readings as errors, with strong recall for every posture. Neither changing the score label nor drawing a skeleton establishes that target.
+This is a separate model-development workflow. The [uploaded 31.5% team package](../past-models/workflows/TEAM_TEST_RUNS.md) and older models remain available. The target is **0.95 accuracy (95%)**, counting unknown readings as errors, with strong recall for every posture. Neither changing the score label nor drawing a skeleton establishes that target.
 
 ## What is changing
 
@@ -21,7 +21,7 @@ Schema 3 requires fresh extraction and retraining. It does not relabel old vecto
 
 Open [fusion_geometry_colab.ipynb](https://colab.research.google.com/github/kg905/SeniorDesignProject/blob/main/notebooks/fusion_geometry_colab.ipynb). For faster fine tuning select a GPU runtime before setup. The notebook keeps Colab's matching Torch/TorchVision pair; Pi inference uses the bundled pinned CPU-compatible versions.
 
-1. Run setup, upload BabyTraining-V4.zip (enclosing Baby Training - V1 with back/prone/side/unknown folders) and import its folders. Alternatively set ZIP_IN_DRIVE to its actual Drive path. Keep work local and download results before resetting.
+1. Run setup, upload BabyTraining - Final2.zip (with back, prone, and side folders and an optional unknown folder) and import its folders. Alternatively set ZIP_IN_DRIVE to its actual Drive path. Keep work local and download results before resetting.
 2. Extract schema-3 features using the versioned YOLOv8/MediaPipe adapter. Inspect pose coverage and failures. Keep the source camera view/framing consistent with capture; the actual reported test cohort includes detection failures.
 3. Train one network. Every learned stage fits training groups only: image fine tuning, metric normalization, and missing-value processing. Epoch, calibration temperature and acceptance threshold are selected using validation data only. The test split is evaluated afterward. Color augmentation does not alter joint coordinates; geometric image flips/crops are not applied without transforming the associated metrics.
 4. Read overall accuracy, every class's recall, confusion matrix, coverage, detector-evidence ceiling and the metric/image ablations. Section 6A adds macro/weighted F1, precision/recall and separate assigned-only results; unknown predictions still count as errors in the full-test report. This publicly inspected pilot is exploratory; use a fresh cohort with real infant/session IDs for a final unseen-infant claim. A doll-only score is not infant accuracy.
@@ -61,7 +61,7 @@ Use the current team package's --record/--log options to save short static back/
 For labeled image collection, the updated source/bundle also includes:
 
 ```bash
-PYTHONPATH=src python -m cribwatch.capture --picamera --preview \
+PYTHONPATH=src python -m nestwatch.capture --picamera --preview \
   --output BabyTraining --subject-kind doll --subject-id doll01 \
   --session-id overhead_lightingA_day1 --posture prone --seconds 30 --fps 1
 ```
@@ -75,7 +75,7 @@ If detector-evidence coverage is below 95%, no classifier using that gate can re
 There is now a concrete annotation/fine-tuning route for those missing coordinates. On a desktop with the reviewed images and an imported images.csv, run:
 
 ```bash
-PYTHONPATH=src python -m cribwatch.annotate_torso folder-audit/images.csv --output verified-torso.jsonl
+PYTHONPATH=src python -m nestwatch.annotate_torso folder-audit/images.csv --output verified-torso.jsonl
 ```
 
 Drag a real body bounding box, then click anatomical left shoulder, right shoulder, left hip and right hip. Mark a point missing with x if its location cannot be established; do not guess invisible joints. Save with s, skip with n, quit with q. Each saved annotation is durable and skipped on the next run. This is deliberately human-reviewed ground truth, not automatic conversion of failed model predictions into labels.
@@ -85,7 +85,7 @@ Use the doll's anatomical left/right, not the screen's left/right. Do not swap l
 Build and fine-tune a four-keypoint YOLOv8 model in a GPU-enabled Colab using that same existing posture experiment's split assignments:
 
 ```bash
-PYTHONPATH=src python -m cribwatch.torso_pose verified-torso.jsonl \
+PYTHONPATH=src python -m nestwatch.torso_pose verified-torso.jsonl \
   --output torso4-data --split-manifest existing-model/split_manifest.csv --train --epochs 50
 ```
 

@@ -4,8 +4,8 @@ from pathlib import Path
 from PIL import Image
 import pytest
 
-from cribwatch.coco import audit_coco
-from cribwatch.data import read_csv
+from nestwatch.coco import audit_coco
+from nestwatch.data import read_csv
 
 
 def coco_export(root, split, label, *, image_name="fixture.png", source="fixture.png"):

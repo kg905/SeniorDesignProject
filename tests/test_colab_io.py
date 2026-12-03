@@ -4,7 +4,7 @@ import zipfile
 
 import pytest
 
-from cribwatch.colab_io import local_zip_run
+from nestwatch.colab_io import local_zip_run
 
 
 def archive_bytes():

@@ -4,11 +4,11 @@ import json
 import numpy as np
 import pytest
 
-from cribwatch.assets import ASSETS
-from cribwatch.data import read_csv, write_csv
-from cribwatch.features import unknown
-from cribwatch.image_model import EMBEDDING_MODEL, propose_unlabeled, train_image_baseline
-from cribwatch.learning import Predictor
+from nestwatch.assets import ASSETS
+from nestwatch.data import read_csv, write_csv
+from nestwatch.features import unknown
+from nestwatch.image_model import EMBEDDING_MODEL, propose_unlabeled, train_image_baseline
+from nestwatch.learning import Predictor
 
 
 def test_image_research_training_proposals_and_offline_only_gate(tmp_path):

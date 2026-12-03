@@ -23,7 +23,7 @@ def build(model, output, root=None):
     files["models/test.json"] = model / "test.json"
     if (model / "training_feature_percentiles.json").exists():
         files["models/training_feature_percentiles.json"] = model / "training_feature_percentiles.json"
-    from cribwatch.assets import classifier_assets
+    from nestwatch.assets import classifier_assets
     import joblib
     artifact = json.loads((model / "fusion.json").read_text()) if fusion else joblib.load(weights)
     if fusion:
@@ -44,21 +44,21 @@ def build(model, output, root=None):
             files[f"models/{receipt.name}"] = receipt
     adapter = artifact.get("vision_adapter")
     if adapter is not None:
-        from cribwatch.hybrid_vision import validate_adapter
+        from nestwatch.hybrid_vision import validate_adapter
         validate_adapter(adapter)
         path = root / "models" / adapter["yolo_name"]
         if hashlib.sha256(path.read_bytes()).hexdigest() != adapter["yolo_sha256"]:
             raise ValueError("YOLO asset checksum mismatch")
         files[f"models/{path.name}"] = path
         files["requirements-hybrid.txt"] = root / "training/requirements-hybrid.txt"
-        files["HYBRID.md"] = root / "docs/HYBRID_ALTERNATIVE.md"
+        files["HYBRID.md"] = root / "past-models/workflows/HYBRID_ALTERNATIVE.md"
         for name in ("YOLO_ATTRIBUTION.md", "YOLO_LICENSE.txt"):
             if (root / "models" / name).exists():
                 files[f"models/{name}"] = root / "models" / name
     for name in ("validation.json", "classifier_search.json"):
         if (model / name).exists():
             files[f"models/{name}"] = model / name
-    for name in ("monitor_pi5.py", "test_model.py", "alarm_receiver.py", "requirements-pi5.txt", "cribwatch-camera.service", "cribwatch-alarm.service"):
+    for name in ("monitor_pi5.py", "test_model.py", "alarm_receiver.py", "requirements-pi5.txt", "nestwatch-camera.service", "nestwatch-alarm.service"):
         files[name] = root / "deploy/single-model" / name
     files["README.md"] = root / "docs/PI5_HANDOFF.md"
     files["PROTOCOL.md"] = root / "docs/ALARM_PROTOCOL.md"
@@ -71,8 +71,8 @@ def build(model, output, root=None):
     if fusion:
         runtime_modules += ("fusion.py", "fusion_model.py")
     for name in runtime_modules:
-        path = root / "src/cribwatch" / name
-        files[f"src/cribwatch/{path.name}"] = path
+        path = root / "src/nestwatch" / name
+        files[f"src/nestwatch/{path.name}"] = path
     output.parent.mkdir(parents=True, exist_ok=True)
     with zipfile.ZipFile(output, "x", compression=zipfile.ZIP_DEFLATED) as archive:
         for name, path in sorted(files.items()):

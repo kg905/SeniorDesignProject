@@ -85,7 +85,7 @@ if(typeof document!=="undefined") {
     byId("progress").value=0;
     for(const u of urls) URL.revokeObjectURL(u);
     urls=[];prepared=[];
-    const manifest={format:"cribwatch-zip-parts-v1",file_name:file.name,size:file.size,parts:[]};
+    const manifest={format:"nestwatch-zip-parts-v1",file_name:file.name,size:file.size,parts:[]};
     const count=Math.ceil(file.size/CHUNK_SIZE);
     try{
       for(let i=0;i<count;i++){
@@ -125,8 +125,8 @@ if(typeof document!=="undefined") {
     byId("error").textContent="";
     try{
       // Invoke the permission prompt from the user click, before other awaits.
-      const parent=await window.showDirectoryPicker({id:"cribwatch-parts",mode:"readwrite"});
-      const name="CribWatch-parts-"+crypto.randomUUID();
+      const parent=await window.showDirectoryPicker({id:"nestwatch-parts",mode:"readwrite"});
+      const name="NestWatch-parts-"+crypto.randomUUID();
       const folder=await parent.getDirectoryHandle(name,{create:true});
       for(let i=0;i<prepared.length;i++){
         byId("status").textContent=`Saving file ${i+1} of ${prepared.length}…`;

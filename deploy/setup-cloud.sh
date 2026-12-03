@@ -2,7 +2,7 @@
 # Reproduce the tested Debian cloud setup without privileged filesystem writes.
 set -euo pipefail
 project_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-runtime_root=/workspace/cribwatch-runtime
+runtime_root=/workspace/nestwatch-runtime
 mkdir -p "$runtime_root/cache" "$runtime_root/matplotlib"
 export PIP_CACHE_DIR="$runtime_root/cache/pip"
 export XDG_CACHE_HOME="$runtime_root/cache"
@@ -41,11 +41,11 @@ EOF
 fi
 export LD_LIBRARY_PATH="$runtime_root/native/usr/lib/$(dpkg-architecture -qDEB_HOST_MULTIARCH)${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
 cd "$project_root"
-.venv/bin/cribwatch download-models --output models
+.venv/bin/nestwatch download-models --output models
 .venv/bin/python -m pytest -q
 .venv/bin/python - <<'PY'
 import numpy as np
-from cribwatch.vision import Vision
+from nestwatch.vision import Vision
 with Vision('models') as vision:
     result = vision.observe(np.zeros((480, 640, 3), dtype=np.uint8))
     assert not result.pose_ok and result.reason == 'no_pose'

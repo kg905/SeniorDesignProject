@@ -3,9 +3,9 @@ import json
 import numpy as np
 import pytest
 
-from cribwatch.data import write_csv
-from cribwatch.features import FEATURES, LABELS, Observation
-from cribwatch.learning import Predictor, group_split, summarize, suggest_labels, train
+from nestwatch.data import write_csv
+from nestwatch.features import FEATURES, LABELS, Observation
+from nestwatch.learning import Predictor, group_split, summarize, suggest_labels, train
 
 
 def synthetic_rows():
@@ -71,7 +71,7 @@ def test_training_refuses_unreviewed_and_duplicate_data(tmp_path):
 
 
 def test_suggestions_never_create_ground_truth(tmp_path):
-    from cribwatch.data import read_csv
+    from nestwatch.data import read_csv
     rows = synthetic_rows()
     for row in rows[-18:]:
         row["reviewed"], row["posture"] = "0", "unknown"

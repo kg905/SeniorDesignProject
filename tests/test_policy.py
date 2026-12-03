@@ -1,6 +1,6 @@
 import pytest
 
-from cribwatch.policy import AlarmPolicy
+from nestwatch.policy import AlarmPolicy
 
 
 def test_prone_latches_and_does_not_clear_on_one_back_frame():

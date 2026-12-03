@@ -1,6 +1,6 @@
 # MediaPipe / one-classifier alarm contract: TCP 5000, protocol version 1
 
-Decision based on the attached handoff: use **TCP port 5000** because the existing Pi 4 prototype uses TCP. The new software does **not** use UDP 5005. Historical `cribwatch receiver` defaults to HTTP 8765 and remains for legacy baselines; do not mix those launch commands with this path.
+Decision based on the attached handoff: use **TCP port 5000** because the existing Pi 4 prototype uses TCP. The new software does **not** use UDP 5005. Historical `nestwatch receiver` defaults to HTTP 8765 and remains for legacy baselines; do not mix those launch commands with this path.
 
 **The old receiver's exact JSON/framing was not supplied. Replace it with `alarm_receiver.py` from this handoff on the Pi 4.** This is a defined updated interface, not a claim that an unseen TCP receiver accepts these messages.
 
@@ -30,7 +30,7 @@ On one trusted Pi, create the protected file without printing the key:
 python3 - <<'PY'
 import os, secrets
 from pathlib import Path
-folder = Path.home() / '.config/cribwatch'
+folder = Path.home() / '.config/nestwatch'
 folder.mkdir(parents=True, exist_ok=True)
 fd = os.open(folder / 'environment', os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
 with os.fdopen(fd, 'w') as f:
@@ -38,15 +38,15 @@ with os.fdopen(fd, 'w') as f:
 PY
 ```
 
-Securely copy that same file to the other Pi's `~/.config/cribwatch/environment`, keeping mode 0600. Load it in each foreground test terminal without displaying it:
+Securely copy that same file to the other Pi's `~/.config/nestwatch/environment`, keeping mode 0600. Load it in each foreground test terminal without displaying it:
 
 ```bash
 set -a
-source ~/.config/cribwatch/environment
+source ~/.config/nestwatch/environment
 set +a
 ```
 
-For the provided systemd templates, install the same file as root-owned `/etc/cribwatch.env` mode 0600; systemd loads it via EnvironmentFile. Never paste its value into source or chat. Private-LAN address/access-point instructions remain in the repository's `deploy/raspberry-pi.md`; configure networking locally so changes do not sever your only remote connection.
+For the provided systemd templates, install the same file as root-owned `/etc/nestwatch.env` mode 0600; systemd loads it via EnvironmentFile. Never paste its value into source or chat. Private-LAN address/access-point instructions remain in the repository's `deploy/raspberry-pi.md`; configure networking locally so changes do not sever your only remote connection.
 
 ## Output semantics
 

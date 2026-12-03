@@ -1,11 +1,11 @@
 # Fusion model: Colab, Pi 5 camera and Pi 4 alarm
 
-This guide matches the [latest uploaded fusion package, model `744cc500`](../artifacts/team_test_runs/fusion-49p1-744cc500/README.md). Unzip the package into a new folder on each device.
+This guide matches the [latest uploaded fusion package, model `744cc500`](../latest-model/fusion-geometry-2/README.md). Unzip the package into a new folder on each device.
 
 ## What goes where
 
 ```text
-BabyTraining-V4.zip → Colab training → SIDS_Pi5_Fusion_Geometry.zip
+BabyTraining - Final2.zip → Colab training → SIDS_Pi5_Fusion_Geometry.zip
                                              │
                      ┌───────────────────────┴───────────────────────┐
                      ▼                                               ▼
@@ -21,20 +21,20 @@ Pi 5 runs all vision and classification. Pi 4 receives the resulting alarm/fault
 
 ## 1. Colab and the two ZIPs
 
-Open [fusion_geometry_colab.ipynb](https://colab.research.google.com/github/kg905/SeniorDesignProject/blob/main/notebooks/fusion_geometry_colab.ipynb). Section 3 accepts **BabyTraining-V4.zip** from your computer, or from the `ZIP_IN_DRIVE` path. Its `Baby Training - V1` enclosing folder is supported. Sections 4–6 import, extract and train. New **section 6A** reports accuracy, macro/weighted F1, precision, recall and prediction coverage, including both full-test and assigned-only evaluations. Section 8 exports **SIDS_Pi5_Fusion_Geometry.zip**.
+Open [fusion_geometry_colab.ipynb](https://colab.research.google.com/github/kg905/SeniorDesignProject/blob/main/notebooks/fusion_geometry_colab.ipynb). Section 3 accepts **BabyTraining - Final2.zip** from your computer, or from the `ZIP_IN_DRIVE` path. See the [latest dataset and Drive link](../data/team_datasets/README.md). Sections 4–6 import, extract and train. New **section 6A** reports accuracy, macro/weighted F1, precision, recall and prediction coverage, including both full-test and assigned-only evaluations. Section 8 exports **SIDS_Pi5_Fusion_Geometry.zip**.
 
-Download [the uploaded deployment ZIP](https://media.githubusercontent.com/media/kg905/SeniorDesignProject/main/artifacts/team_test_runs/fusion-49p1-744cc500/SIDS_Pi5_Fusion_Geometry2.zip). Its SHA-256 is `61866eb10bf2a7b41db64c52cfe74c016aa2bdcf947ca4b282fa605f84db46ac`. The [evaluation report](../artifacts/team_test_runs/fusion-49p1-744cc500/README.md) records 49.1% accuracy across 875 test images.
+Download [the NestWatch deployment ZIP](https://media.githubusercontent.com/media/kg905/SeniorDesignProject/main/latest-model/fusion-geometry-2/NestWatch_Pi5_Fusion_Geometry2.zip). Use its [SHA-256 file](../latest-model/fusion-geometry-2/NestWatch_Pi5_Fusion_Geometry2.zip.sha256) to verify the download. The [evaluation report](../latest-model/fusion-geometry-2/README.md) records 49.1% accuracy across 875 test images.
 
-The dataset attachment could not be transferred into this environment because it exceeds 32 MiB. It is being provided through Drive; the repository currently contains its [layout and usage instructions](../data/team_datasets/README.md), not that ZIP. Neither Pi needs the raw dataset.
+The training dataset is available from the [team’s Google Drive link](../data/team_datasets/README.md). Both Pis use the exported deployment package.
 
 ## 2. Unpack on both Pis
 
 Copy the deployment ZIP onto each Pi, for example into `~/Downloads`. On each device:
 
 ```bash
-mkdir -p ~/senior_design/CribWatch_Fusion_744cc500
-unzip -n ~/Downloads/SIDS_Pi5_Fusion_Geometry2.zip -d ~/senior_design/CribWatch_Fusion_744cc500
-cd ~/senior_design/CribWatch_Fusion_744cc500
+mkdir -p ~/senior_design/NestWatch_Fusion_744cc500
+unzip -n ~/Downloads/NestWatch_Pi5_Fusion_Geometry2.zip -d ~/senior_design/NestWatch_Fusion_744cc500
+cd ~/senior_design/NestWatch_Fusion_744cc500
 python3 - <<'PY'
 import hashlib, json
 from pathlib import Path
@@ -59,7 +59,7 @@ sudo apt update
 sudo apt install python3-venv python3-picamera2 libgles2 libegl1 libgl1 libportaudio2
 python3 -m venv --system-site-packages ~/senior_design/fusion_env
 source ~/senior_design/fusion_env/bin/activate
-cd ~/senior_design/CribWatch_Fusion_744cc500
+cd ~/senior_design/NestWatch_Fusion_744cc500
 python -m pip install -r requirements-pi5.txt
 python -m pip install -r requirements-hybrid.txt
 python -m pip install --no-deps ultralytics==8.3.200
@@ -79,8 +79,8 @@ On Pi 4:
 ```bash
 sudo apt update
 sudo apt install python3 python3-gpiozero python3-lgpio
-mkdir -p ~/.config/cribwatch
-chmod 700 ~/.config/cribwatch
+mkdir -p ~/.config/nestwatch
+chmod 700 ~/.config/nestwatch
 hostname -I
 ```
 
@@ -94,21 +94,21 @@ If the existing pair already has a working protected `ALARM_SHARED_KEY`, reuse i
 python3 - <<'PY'
 import os, secrets
 from pathlib import Path
-folder = Path.home() / '.config/cribwatch'
+folder = Path.home() / '.config/nestwatch'
 folder.mkdir(parents=True, exist_ok=True)
 fd = os.open(folder / 'environment', os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
 with os.fdopen(fd, 'w') as f:
     f.write('ALARM_SHARED_KEY=' + secrets.token_hex(32) + '\n')
 PY
-scp ~/.config/cribwatch/environment pi@192.168.50.1:~/.config/cribwatch/environment
+scp ~/.config/nestwatch/environment pi@192.168.50.1:~/.config/nestwatch/environment
 ```
 
 Copy the same file; generating different keys on each device will prevent communication. Keep the key out of GitHub and screenshots. In the foreground test terminal on **each Pi**:
 
 ```bash
-chmod 600 ~/.config/cribwatch/environment
+chmod 600 ~/.config/nestwatch/environment
 set -a
-source ~/.config/cribwatch/environment
+source ~/.config/nestwatch/environment
 set +a
 ```
 
@@ -119,7 +119,7 @@ The [alarm protocol](ALARM_PROTOCOL.md) explains challenge/HMAC authentication. 
 First, on Pi 4, start a console-only receiver to check the connection:
 
 ```bash
-cd ~/senior_design/CribWatch_Fusion_744cc500
+cd ~/senior_design/NestWatch_Fusion_744cc500
 python3 alarm_receiver.py
 ```
 
@@ -127,10 +127,10 @@ On Pi 5, with its key loaded in the same terminal:
 
 ```bash
 source ~/senior_design/fusion_env/bin/activate
-cd ~/senior_design/CribWatch_Fusion_744cc500
+cd ~/senior_design/NestWatch_Fusion_744cc500
 python monitor_pi5.py --model models --models models --picamera --display --showcase \
   --alarm-host 192.168.50.1 --alarm-port 5000 --alarm-risk moderate \
-  --ack-file /tmp/cribwatch-ack \
+  --ack-file /tmp/nestwatch-ack \
   --log demo-recordings/run-001.jsonl --record demo-recordings/run-001.mp4
 ```
 
@@ -170,7 +170,7 @@ BCM GPIO 17 is the example output; BCM 27 is the optional mute button to ground 
 Posture alarms latch. Once the system has fresh back observations for at least 3 seconds, acknowledge on Pi 5:
 
 ```bash
-touch /tmp/cribwatch-ack
+touch /tmp/nestwatch-ack
 ```
 
 The Pi 4 mute button silences output for 10 seconds without clearing the alarm. A latched posture alert gives continuous sound; monitoring/link faults pulse the buzzer. Test both conditions on the actual device.
@@ -179,6 +179,6 @@ The Pi 4 mute button silences output for 10 seconds without clearing the alarm. 
 
 Test labeled doll back/side/prone sequences, transitions, unknown/empty-crib scenes, camera loss, blocked/stalled inference, Wi-Fi loss, mute, acknowledgement and reboot. Save the corresponding JSONL and MP4 under distinct run names. Confirm real latency, frame rate and audible output. Software checks here do not establish those physical results.
 
-For startup services, use the archive's `cribwatch-camera.service` **only on Pi 5** and `cribwatch-alarm.service` **only on Pi 4**. Edit `User`, `WorkingDirectory` and `ExecStart` for the actual accounts, new folder and Pi 5 `fusion_env` path; set the correct Pi 4 address. Install the matching protected key file at `/etc/cribwatch.env` mode 0600 as expected by the templates. Then install/enable each service on its device. Stop its service before a foreground camera or receiver test so two processes do not compete for the hardware or port.
+For startup services, use the archive's `nestwatch-camera.service` **only on Pi 5** and `nestwatch-alarm.service` **only on Pi 4**. Edit `User`, `WorkingDirectory` and `ExecStart` for the actual accounts, new folder and Pi 5 `fusion_env` path; set the correct Pi 4 address. Install the matching protected key file at `/etc/nestwatch.env` mode 0600 as expected by the templates. Then install/enable each service on its device. Stop its service before a foreground camera or receiver test so two processes do not compete for the hardware or port.
 
 Older ZIPs and their measured reports remain preserved. Do not swap a detector, feature implementation or posture weight file independently of the matching model configuration.

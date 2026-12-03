@@ -11,14 +11,14 @@ import zipfile
 uploaded = files.upload()
 if not uploaded:
     raise ValueError("Choose at least one original dataset ZIP")
-output = Path("cribwatch_parts_" + uuid.uuid4().hex[:8])
+output = Path("nestwatch_parts_" + uuid.uuid4().hex[:8])
 output.mkdir()
 chunk_size = 24 * 1024 * 1024
 for original_name, data in uploaded.items():
     name = Path(original_name).name
     if not name.lower().endswith(".zip") or not data:
         raise ValueError("Choose nonempty original dataset ZIP files")
-    manifest = {"format": "cribwatch-zip-parts-v1", "file_name": name, "size": len(data), "parts": []}
+    manifest = {"format": "nestwatch-zip-parts-v1", "file_name": name, "size": len(data), "parts": []}
     count = (len(data) + chunk_size - 1) // chunk_size
     for i in range(count):
         chunk = data[i * chunk_size:(i + 1) * chunk_size]

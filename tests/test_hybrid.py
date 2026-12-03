@@ -5,11 +5,11 @@ from types import SimpleNamespace as P
 import numpy as np
 import pytest
 
-from cribwatch.assets import YOLO_ASSETS
-from cribwatch.features import FEATURES, Observation, unknown
-from cribwatch.hybrid_vision import HybridVision, validate_adapter
-from cribwatch.learning import _adapter_metadata
-from cribwatch.vision import Vision
+from nestwatch.assets import YOLO_ASSETS
+from nestwatch.features import FEATURES, Observation, unknown
+from nestwatch.hybrid_vision import HybridVision, validate_adapter
+from nestwatch.learning import _adapter_metadata
+from nestwatch.vision import Vision
 
 
 def adapter():
@@ -142,10 +142,10 @@ def test_hybrid_export_preserves_one_classifier_and_exact_adapter(tmp_path, monk
     from pathlib import Path
     import shutil
     import zipfile
-    from cribwatch.data import write_csv
-    from cribwatch.features import LABELS
-    from cribwatch.learning import train
-    from cribwatch import hybrid_vision, metrics_model
+    from nestwatch.data import write_csv
+    from nestwatch.features import LABELS
+    from nestwatch.learning import train
+    from nestwatch import hybrid_vision, metrics_model
     root = Path(__file__).resolve().parents[1]
     bundle_root = tmp_path / "source"
     models = bundle_root / "models"
@@ -190,4 +190,4 @@ def test_hybrid_export_preserves_one_classifier_and_exact_adapter(tmp_path, monk
         assert f"models/{weights.name}" in z.namelist()
         assert "requirements-hybrid.txt" in z.namelist()
         assert "HYBRID.md" in z.namelist()
-        assert "src/cribwatch/hybrid_vision.py" in z.namelist()
+        assert "src/nestwatch/hybrid_vision.py" in z.namelist()

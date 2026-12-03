@@ -2,10 +2,10 @@ from types import SimpleNamespace as P
 
 import numpy as np
 
-from cribwatch.display import alarm_display_labels, draw_overlay, make_output
-from cribwatch.features import extract_metrics, observation_for_schema
-from cribwatch.frame_roi import crop_frame, parse_roi
-from cribwatch.tcp_alarm import TCPAlarmClient
+from nestwatch.display import alarm_display_labels, draw_overlay, make_output
+from nestwatch.features import extract_metrics, observation_for_schema
+from nestwatch.frame_roi import crop_frame, parse_roi
+from nestwatch.tcp_alarm import TCPAlarmClient
 
 
 def test_geometry_tracks_real_coordinates_and_does_not_draw_an_invented_skeleton():
@@ -72,7 +72,7 @@ def test_directed_angles_keep_facing_information_and_ignore_in_plane_rotation():
 
 def test_failed_inference_never_attaches_previous_geometry_to_new_frame():
     import threading,time
-    from cribwatch.showcase import InferenceWorker
+    from nestwatch.showcase import InferenceWorker
     worker=object.__new__(InferenceWorker)
     worker.stop=threading.Event();worker.lock=threading.Lock();worker.roi=None
     worker.result=None
@@ -90,7 +90,7 @@ def test_failed_inference_never_attaches_previous_geometry_to_new_frame():
 
 def test_doll_capture_records_real_session_without_inventing_baby_id(tmp_path,monkeypatch):
     import time,csv
-    from cribwatch import capture
+    from nestwatch import capture
     from PIL import Image
     class Camera:
         def __init__(self,*args,**kwargs):self.n=0

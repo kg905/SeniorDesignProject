@@ -4,7 +4,7 @@ import math
 import numpy as np
 import pytest
 
-from cribwatch.features import FEATURES, axial_angle, extract_metrics
+from nestwatch.features import FEATURES, axial_angle, extract_metrics
 
 
 def landmarks():

@@ -5,11 +5,11 @@ import zipfile
 
 import pytest
 
-from cribwatch import assets
-from cribwatch.data import read_csv, write_csv
-from cribwatch.features import FEATURES, LABELS
-from cribwatch.learning import _select_threshold, train
-from cribwatch.optimize import diagnose_features, run_optimization
+from nestwatch import assets
+from nestwatch.data import read_csv, write_csv
+from nestwatch.features import FEATURES, LABELS
+from nestwatch.learning import _select_threshold, train
+from nestwatch.optimize import diagnose_features, run_optimization
 
 
 def rows_for_search():
@@ -120,7 +120,7 @@ def test_full_extractor_is_bound_to_runtime_and_single_classifier_handoff(tmp_pa
     import importlib.util
     from pathlib import Path
     import shutil
-    from cribwatch import metrics_model
+    from nestwatch import metrics_model
     root = Path(__file__).resolve().parents[1]
     bundle_root = tmp_path / "source"
     models = bundle_root / "models"

@@ -3,8 +3,8 @@ import zipfile
 from PIL import Image
 import pytest
 
-from cribwatch.assets import safe_unzip
-from cribwatch.data import make_manifest, read_csv
+from nestwatch.assets import safe_unzip
+from nestwatch.data import make_manifest, read_csv
 
 
 def test_manifest_deduplicates_without_inventing_labels(tmp_path):

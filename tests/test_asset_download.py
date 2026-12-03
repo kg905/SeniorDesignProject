@@ -3,7 +3,7 @@ import io
 
 import pytest
 
-from cribwatch import assets
+from nestwatch import assets
 
 
 def configure(monkeypatch, payload=b"verified model"):

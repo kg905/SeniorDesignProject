@@ -8,10 +8,10 @@ from PIL import Image
 
 torch = pytest.importorskip('torch')
 pytest.importorskip('torchvision')
-from cribwatch.features import FEATURES, LABELS
-from cribwatch.fusion_model import MetricFusionNet, body_evidence, encode_metrics, fit_normalizer
-from cribwatch.fusion_train import predictions_for, train_fusion
-from cribwatch.data import read_csv, write_csv
+from nestwatch.features import FEATURES, LABELS
+from nestwatch.fusion_model import MetricFusionNet, body_evidence, encode_metrics, fit_normalizer
+from nestwatch.fusion_train import predictions_for, train_fusion
+from nestwatch.data import read_csv, write_csv
 
 
 def test_metric_normalization_and_missingness_are_explicit_and_train_only():
@@ -72,8 +72,8 @@ def test_fusion_training_export_and_safe_weight_loading(tmp_path,monkeypatch):
     split=read_csv(output/'split_manifest.csv')
     sets=[{r['source_group'] for r in split if r['split']==fold} for fold in ('train','validation','test')]
     assert not sets[0]&sets[1] and not sets[0]&sets[2] and not sets[1]&sets[2]
-    from cribwatch import fusion
-    from cribwatch.features import Observation
+    from nestwatch import fusion
+    from nestwatch.features import Observation
     class FakeVision:
         def observe(self,rgb):
             return Observation(dict.fromkeys(FEATURES,.5),True,'ok')

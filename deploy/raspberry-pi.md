@@ -1,6 +1,6 @@
 # Pi 5 vision / Pi 4 portable alarm
 
-**Legacy baseline instructions.** For the MediaPipe + one-classifier camera overlay and TCP 5000 receiver selected after the team's hardware handoff, use [docs/PI5_HANDOFF.md](../docs/PI5_HANDOFF.md), [docs/ALARM_PROTOCOL.md](../docs/ALARM_PROTOCOL.md), and [docs/TRAIN_AND_SHOWCASE.md](../docs/TRAIN_AND_SHOWCASE.md). Do not mix these HTTP/MediaPipe service commands with the new receiver. The protected shared-key and private-LAN procedures below remain applicable.
+**Legacy baseline instructions.** For the MediaPipe + one-classifier camera overlay and TCP 5000 receiver selected after the team's hardware handoff, use [docs/PI5_HANDOFF.md](../docs/PI5_HANDOFF.md), [docs/ALARM_PROTOCOL.md](../docs/ALARM_PROTOCOL.md), and [past-models/workflows/TRAIN_AND_SHOWCASE.md](../past-models/workflows/TRAIN_AND_SHOWCASE.md). Do not mix these HTTP/MediaPipe service commands with the new receiver. The protected shared-key and private-LAN procedures below remain applicable.
 
 These instructions target **64-bit Raspberry Pi OS Bookworm or Trixie**, Python 3.11–3.13, and a single infant in a fixed crib view. They have not been executed on physical Pi hardware here. A 32-bit OS is unsupported. The chosen MediaPipe release provides an ARM64 wheel; wheel availability alone does not establish device performance. Prefer a cooled Pi 5 for inference.
 
@@ -19,7 +19,7 @@ cd /home/pi/SeniorDesignProject
 python3 -m venv --system-site-packages .venv
 source .venv/bin/activate
 python -m pip install -e '.[vision]'
-cribwatch download-models
+nestwatch download-models
 ```
 
 `--system-site-packages` exposes the OS Picamera2/libcamera bindings; do not replace those with an arbitrary pip libcamera package. Check `rpicam-hello --list-cameras` (or the OS-provided equivalent). Stop other camera programs before the monitor. The Picamera2 adapter requests `RGB888`, whose byte order on the little-endian Pi is converted from BGR to RGB for MediaPipe. Verify color with a test chart on actual hardware. USB/V4L2 cameras use `--source 0`. Do not run both adapters simultaneously against one camera.
@@ -41,14 +41,14 @@ The receiver needs no vision models, camera, or GPU. Wire a 3.3V-compatible, **t
 
 ## Shared key (one value generated once, installed securely on both)
 
-Generate a random key locally and store it in `/etc/cribwatch.env` on both devices. Keep the file accessible only to the service administrator. Never commit it, echo it in logs, or send it through chat. The file contains `ALARM_SHARED_KEY=<random value of at least 32 bytes>`. Generate a 32-byte random value with Python's `secrets.token_hex(32)` and write it directly to a protected file rather than pasting it into a tracked config. Both Pis need the **same** key; two independently generated keys will not work.
+Generate a random key locally and store it in `/etc/nestwatch.env` on both devices. Keep the file accessible only to the service administrator. Never commit it, echo it in logs, or send it through chat. The file contains `ALARM_SHARED_KEY=<random value of at least 32 bytes>`. Generate a 32-byte random value with Python's `secrets.token_hex(32)` and write it directly to a protected file rather than pasting it into a tracked config. Both Pis need the **same** key; two independently generated keys will not work.
 
 For example, on one trusted device:
 
 ```bash
 sudo python3 - <<'PY'
 import os, secrets
-fd = os.open('/etc/cribwatch.env', os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
+fd = os.open('/etc/nestwatch.env', os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
 with os.fdopen(fd, 'w') as f:
     f.write('ALARM_SHARED_KEY=' + secrets.token_hex(32) + '\n')
 PY
@@ -66,11 +66,11 @@ Configure network changes from a local console so you do not disconnect your onl
 
 ```bash
 # Pi 4: --ask prompts for the AP's strong WPA password.
-sudo nmcli --ask device wifi hotspot ifname wlan0 con-name cribwatch-ap ssid CribWatch
-sudo nmcli connection modify cribwatch-ap ipv4.addresses 192.168.50.1/24 ipv4.method shared
-sudo nmcli connection up cribwatch-ap
+sudo nmcli --ask device wifi hotspot ifname wlan0 con-name nestwatch-ap ssid NestWatch
+sudo nmcli connection modify nestwatch-ap ipv4.addresses 192.168.50.1/24 ipv4.method shared
+sudo nmcli connection up nestwatch-ap
 # Pi 5: join the same LAN; --ask avoids putting a password in shell history.
-sudo nmcli --ask device wifi connect CribWatch
+sudo nmcli --ask device wifi connect NestWatch
 ```
 
 Verify the actual interface names first with `nmcli device status`. Assign Pi 4's stable address to the monitor's `--alarm-url`. Restrict port 8765 to the Pi 5/private subnet using your firewall. Do not expose this receiver to the Internet. A single Pi radio usually cannot remain a client of your household Wi-Fi while also serving this AP; install dependencies first or use Ethernet/a second radio for maintenance.
@@ -81,7 +81,7 @@ Pi 4 (environment variable already loaded securely into this shell):
 
 ```bash
 source /home/pi/SeniorDesignProject/.venv/bin/activate
-cribwatch receiver --host 0.0.0.0 --port 8765 --gpio 17 --mute-button 27
+nestwatch receiver --host 0.0.0.0 --port 8765 --gpio 17 --mute-button 27
 ```
 
 Omit GPIO arguments for a console-only bench test. A baby alarm is a continuous tone; a monitor/link fault is a pulsed tone. The mute button temporarily silences either for ten seconds without clearing the underlying alert. The hardware needs a separate independent power/failure indicator if you need to detect receiver crashes or receiver power loss: this software cannot sound a buzzer after the Pi 4 loses power.
@@ -91,21 +91,21 @@ Pi 5:
 ```bash
 source /home/pi/SeniorDesignProject/.venv/bin/activate
 cd /home/pi/SeniorDesignProject
-cribwatch monitor --picamera --models models --classifier artifacts/run1/posture.joblib \
-  --alarm-url http://192.168.50.1:8765 --ack-file /tmp/cribwatch-ack
+nestwatch monitor --picamera --models models --classifier artifacts/run1/posture.joblib \
+  --alarm-url http://192.168.50.1:8765 --ack-file /tmp/nestwatch-ack
 ```
 
 For service startup, review the supplied `.service` templates, replace `pi` and paths if necessary, add the appropriate camera/GPIO group permissions, and install only on the corresponding device:
 
 ```bash
-sudo cp deploy/cribwatch-receiver.service /etc/systemd/system/  # Pi 4 only
-# OR deploy/cribwatch-vision.service on Pi 5
+sudo cp deploy/nestwatch-receiver.service /etc/systemd/system/  # Pi 4 only
+# OR deploy/nestwatch-vision.service on Pi 5
 sudo systemctl daemon-reload
-sudo systemctl enable --now cribwatch-receiver
-sudo journalctl -u cribwatch-receiver -f
+sudo systemctl enable --now nestwatch-receiver
+sudo journalctl -u nestwatch-receiver -f
 ```
 
-The Pi 5 equivalent service is `cribwatch-vision`. Models/dependencies must be installed before enabling it; the service does not train or download anything. A noninteractive service cannot ask for keys. Its first useful readiness checks are JSON state output on Pi 5, accepted heartbeats at Pi 4, and the actual buzzer response. Merely having a running PID is insufficient.
+The Pi 5 equivalent service is `nestwatch-vision`. Models/dependencies must be installed before enabling it; the service does not train or download anything. A noninteractive service cannot ask for keys. Its first useful readiness checks are JSON state output on Pi 5, accepted heartbeats at Pi 4, and the actual buzzer response. Merely having a running PID is insufficient.
 
 ## Hardware acceptance checks still required
 

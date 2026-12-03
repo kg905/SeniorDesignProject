@@ -7,9 +7,9 @@ import numpy as np
 from PIL import Image
 import pytest
 
-from cribwatch.assets import safe_unzip
-from cribwatch.data import read_csv, write_csv
-from cribwatch.folder_data import import_folders
+from nestwatch.assets import safe_unzip
+from nestwatch.data import read_csv, write_csv
+from nestwatch.folder_data import import_folders
 
 
 def folders(tmp_path):

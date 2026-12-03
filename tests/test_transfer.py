@@ -4,13 +4,13 @@ import zipfile
 
 import pytest
 
-from cribwatch.transfer import reassemble
+from nestwatch.transfer import reassemble
 
 
 def fixture_parts(tmp_path):
     original = bytes(range(256)) * 31
     chunks = [original[:4000], original[4000:]]
-    manifest = {"format": "cribwatch-zip-parts-v1", "file_name": "original.zip", "size": len(original), "parts": []}
+    manifest = {"format": "nestwatch-zip-parts-v1", "file_name": "original.zip", "size": len(original), "parts": []}
     for i, chunk in enumerate(chunks):
         name = f"part-{i}.zip"
         with zipfile.ZipFile(tmp_path / name, "w") as z:

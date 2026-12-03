@@ -3,8 +3,8 @@ import hashlib
 from PIL import Image
 import pytest
 
-from cribwatch.data import read_csv, write_csv
-from cribwatch.review_console import review_console, save_review
+from nestwatch.data import read_csv, write_csv
+from nestwatch.review_console import review_console, save_review
 
 
 def manifest(tmp_path, count=3):
@@ -70,7 +70,7 @@ def test_stale_save_preserves_labels_saved_elsewhere(tmp_path):
 def test_widget_tree_contains_images_without_output_capture_and_saves(tmp_path, monkeypatch):
     import IPython.display
     import ipywidgets as w
-    from cribwatch.data import review_widget
+    from nestwatch.data import review_widget
     csv = manifest(tmp_path, count=2)
     displayed = []
     monkeypatch.setattr(IPython.display, "display", displayed.append)
