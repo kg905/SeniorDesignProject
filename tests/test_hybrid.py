@@ -150,7 +150,7 @@ def test_hybrid_export_preserves_one_classifier_and_exact_adapter(tmp_path, monk
     bundle_root = tmp_path / "source"
     models = bundle_root / "models"
     models.mkdir(parents=True)
-    for folder in ("src", "deploy", "docs", "training"):
+    for folder in ("src", "deploy", "docs", "training", "past-models"):
         (bundle_root / folder).symlink_to(root / folder, target_is_directory=True)
     for name in ("pose_landmarker_lite.task", "face_landmarker.task"):
         shutil.copy2(root / "models" / name, models / name)
