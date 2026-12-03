@@ -1,6 +1,13 @@
 # NestWatch
 
-NestWatch is a senior design research prototype. The Raspberry Pi 5 camera estimates posture, and a Raspberry Pi 4 receives alarm events over the team's private network. This version focuses on posture and position. Other monitoring capabilities are outside the scope of this version. Do not rely on it for infant supervision.
+NestWatch is our senior design research prototype for monitoring posture and position. We built it as a two-part system so the camera can stay at the crib while a separate alarm can be placed nearby.
+
+- **Smart crib camera (Raspberry Pi 5).** The camera captures frames and runs our posture model locally. The Pi 5 applies the posture alert rules and sends the resulting alarm state over our private network.
+- **Portable alarm (Raspberry Pi 4).** The alarm receives that state and operates a buzzer. Image processing and posture prediction run on the crib camera.
+
+We developed **Fusion Geometry**, a custom machine learning model built as a two-branch neural network. The **image branch** uses MobileNetV3 Small to learn visual features from the frame. The **metrics branch** learns from 12 measurements derived from landmarks, including shoulder and hip widths and angles. A final classifier combines the two branches’ features to score three postures: **back, side, and prone**. It assigns the highest-scoring posture when the frame has sufficient body evidence and the score reaches 50%. Otherwise, it returns `unknown`. [How the model assigns and evaluates posture](#evaluation-and-the-95-goal)
+
+Do not rely on this research prototype for infant supervision.
 
 ## Latest Fusion Geometry model and dataset
 
