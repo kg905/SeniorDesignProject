@@ -135,6 +135,8 @@ The 50% cutoff applies to a single image. The 95% goal applies to aggregate test
 
 In the current Fusion Geometry deployment, the Raspberry Pi 5 handles frame capture, feature extraction, classification, and alarm policy. The Pi 4 receives authenticated state over TCP port 5000 on the private network and operates the alarm. It does not need the training images or vision libraries. Use the scripts and detector assets from the same deployment ZIP. [Current Pi setup and device commands](docs/PI_FUSION_QUICKSTART.md)
 
+Our portable alarm design uses slower, repeated beeps for **side posture (moderate risk)** and faster, repeated beeps for **prone posture (lying on the belly, high risk)**. The current Fusion Geometry receiver uses a continuous tone for either posture alert. The two beep rates describe the intended alarm behavior. [Receiver setup and current behavior](docs/PI_FUSION_QUICKSTART.md)
+
 ### Baseline CLI and alarm policy
 
 ```bash
