@@ -72,55 +72,20 @@ Earlier workflows remain available for [label-first review](past-models/workflow
 
 ## Dataset intake and labeling
 
-The completed uploaded-data run reconstructed both exports from all 12 attachments, audited 5,814 images, extracted the requested features, trained metrics-only and image+metric baselines, and generated a review queue. The 4,814-image export already has posture labels; the 1,000-image export labels baby/face boxes only. Publisher labels remain distinct from independent human verification. Archived results are in `past-models/baselines/posture_baseline_v2`, `past-models/baselines/image_research_final`, and `past-models/baselines/dataset_audit_v2`.
+We manually reviewed the images and sorted them into posture folders before uploading **BabyTraining - Final2.zip** to Colab. We used the visible position of the torso to choose the label and set aside images where cropping, occlusion, or the viewing angle made posture unclear. We zipped the parent folder `BabyTraining - V1/` with the four folders below. [Dataset ZIP, checksum, and folder counts](data/team_datasets/README.md)
 
-To reproduce the exploratory workflow after extracting the original exports:
+| Folder | How we labeled the image | JPEGs in the ZIP |
+| --- | --- | ---: |
+| `back/` | Torso resting on the back | 1,652 |
+| `side/` | Torso resting on either side | 1,468 |
+| `prone/` | Torso resting on the belly, even if the head is raised or turned | 1,617 |
+| `unknown/` | Posture could not be determined confidently | 65 |
 
-```bash
-nestwatch audit-coco --dataset posture=/path/to/posture-export --dataset baby_face=/path/to/baby-face-export --output artifacts/new-audit
-nestwatch extract artifacts/new-audit/images.csv --output artifacts/new-audit/features.csv --workers 2
-nestwatch train artifacts/new-audit/features.csv --exploratory --output artifacts/new-metrics-run
-nestwatch embed artifacts/new-audit/features.csv --output artifacts/new-audit/embeddings.npz
-nestwatch train-image artifacts/new-audit/features.csv --embeddings artifacts/new-audit/embeddings.npz --output artifacts/new-image-run
-nestwatch propose-unlabeled artifacts/new-audit/features.csv --embeddings artifacts/new-audit/embeddings.npz --classifier artifacts/new-image-run/posture.joblib --output artifacts/new-audit/review_queue.csv
-```
+In section 3 of the [Fusion Geometry Colab](https://colab.research.google.com/github/kg905/SeniorDesignProject/blob/main/notebooks/fusion_geometry_colab.ipynb), the notebook accepts this ZIP from the computer or from Drive. Section 4 unpacks it and uses our folder assignments as labels in an image manifest. It checks that images can be decoded, reports exact duplicates, and groups related images using matching hashes, known source information where available, and near-duplicate checks. Conflicting labels and images in `unknown/` are excluded from posture training. The notebook reports both the **4,802 archive images** and separate counts for unique training-eligible images after its checks. [Folder importer](src/nestwatch/folder_data.py)
 
-This mode separates conservative source/duplicate groups, not individual babies. It quarantines contradictory labels on declared same-source images; near-duplicate frames showing posture changes are only grouped. Unknown-image suggestions never become ground truth. Standard training without `--exploratory` still requires reviewed labels and actual baby/session IDs. Do not invent IDs to bypass that requirement. Use `analyze-video --allow-exploratory` only for offline research; no corresponding bypass exists for live monitoring.
+We organize the ZIP by posture. The training workflow creates the train, validation, and test splits after import and keeps related source images together. These source groups support exploratory evaluation. Confirmed infant or recording identities are needed to evaluate performance on previously unseen infants.
 
-The original COCO exports were reconstructed from verified upload parts. The intake audit recorded 47 exact duplicate files and quarantined contradictory posture labels on declared same-source images. Source grouping also keeps near-duplicates together. See the [original dataset audit](past-models/baselines/DATASET_RESULTS.md) and the [archive reconstruction instructions](past-models/project-history.md#dataset-intake-and-labeling).
-
-```bash
-nestwatch manifest /path/to/exported/images --output data/manifest.csv
-```
-
-This indexes images recursively, verifies image decoding, removes exact-byte duplicates, and leaves posture **unknown/unreviewed**. It does not guess labels from dataset titles or file paths. Original images are never moved. The manifest is the logical split; training later writes a split manifest rather than copying private images into extra folders.
-
-In a notebook:
-
-```python
-from nestwatch.data import review_widget
-review_widget('data/manifest.csv', batch_size=12)
-```
-
-Review the visible body position and label each image as `back`, `side`, `prone`, or `unknown`. Use `unknown` for ambiguous postures, multiple people, or insufficient view. Base the label on the visible body position.
-
-Provide a **real baby ID** shared across every recording of that same child, and a session ID for a recording/capture session. These identifiers come from authorized source metadata or known recordings, not face recognition, posture classes, filenames, or dataset names. Public datasets without identity metadata cannot establish baby-independent performance. Adjacent frames and augmentations must keep the same baby ID. Exact hashes catch only exact copies: inspect near-duplicates and overlapping sources too.
-
-For labeling assistance, review a seed with at least three usable examples of every posture, extract features, and generate proposals:
-
-```bash
-nestwatch extract data/manifest.csv --output data/seed_features.csv
-nestwatch suggest data/seed_features.csv --output data/suggested.csv
-```
-
-Then `review_widget('data/suggested.csv')` groups proposed postures for visual review. Predictions do **not** become ground truth: all proposed labels remain unreviewed and posture stays unknown until a person reviews them. This reduces organization work but cannot remove the need for trustworthy labels. Make test-set annotations independently/blinded to suggestions before freezing the final evaluation; otherwise the test labels can inherit the model's mistakes. Review disagreement with a second reviewer. Once labels are complete, the reviewed features CSV can go directly to `train`.
-
-For a fully reviewed image manifest:
-
-```bash
-nestwatch extract data/manifest.csv --output data/features.csv
-nestwatch train data/features.csv --output artifacts/run1
-```
+The original Roboflow COCO audit and the notebook labeling widget belong to earlier baseline workflows. The audit covered 5,814 images: 4,814 with publisher posture labels and 1,000 with baby or face boxes. Those results and reproduction steps are available in [Past Models](past-models/README.md), including the [original dataset audit](past-models/baselines/DATASET_RESULTS.md) and [label-first workflow](past-models/workflows/TRAIN_AND_SHOWCASE.md).
 
 ## Metric definitions
 
